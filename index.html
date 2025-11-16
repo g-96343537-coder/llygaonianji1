@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>林连玉测验（课堂互动大字版）</title>
+<style>
+body {
+  font-family: "Comic Neue", sans-serif;
+  background: #f4f8ff;
+  padding: 20px;
+}
+h1 {
+  font-size: 2.6rem;
+  text-align: center;
+  margin-bottom: 20px;
+}
+#q-index {
+  font-size: 1.8rem;
+  margin-bottom: 15px;
+}
+#question {
+  font-size: 2.2rem;
+  margin-bottom: 25px;
+}
+.opt {
+  font-size: 2.3rem;
+  padding: 18px 24px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  border: 3px solid #d0d0d0;
+  background: white;
+  cursor: pointer;
+}
+.opt.correct { background: #eaffea; border-color: #56d56c; }
+.opt.wrong { background: #ffecec; border-color: #ff7b7b; }
+#nextBtn {
+  font-size: 2rem;
+  padding: 16px 32px;
+  background: #7dbbff;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+#restart {
+  font-size: 1.5rem;
+  padding: 10px 20px;
+  margin-left: 12px;
+}
+.score {
+  font-size: 1.8rem;
+  margin-top: 15px;
+}
+</style>
+</head>
+<body>
+<h1>林连玉测验（课堂互动版）</h1>
+<div id="q-index">第 <span id="cur">1</span> / <span id="total">0</span> 题</div>
+<div id="question"></div>
+<div id="options"></div>
+<div class="controls">
+  <div class="score" id="score">得分：0</div>
+  <button id="nextBtn" disabled>下一题</button>
+  <button id="restart">重做</button>
+</div>
+
+<script>
+// ====== 题库 ======
+const rawData = `1,林连玉先生原名是什么？ A. 林赓扬 B. 林以仁 C. 林采居 D. 林信群,C
+2,林连玉先生改名“林连玉”时，大约多少岁？ A. 24 岁 B. 30 岁 C. 35 岁 D. 40 岁,B
+3,林连玉先生于哪一年出生？ A. 1901 年 B. 1914 年 C. 1924 年 D. 1935 年,A
+4,林连玉先生的出生地是哪里？ A. 厦门 B. 泗水 C. 霹雳安顺 D. 福建永春,D
+5,林连玉先生于哪一年逝世？ A. 1964 年 B. 1985 年 C. 1951 年 D. 1975 年,B
+6,林连玉先生被褫夺公民权的年份和日期是？ A. 1960 年 10 月 23 日 B. 1964 年 10 月 23 日 C. 1964 年 11 月 15 日 D. 1985 年 12 月 18 日,B
+7,林连玉先生逝世时的享年岁数是？ A. 64 岁 B. 74 岁 C. 84 岁 D. 94 岁,C
+8,林连玉先生的爷爷林以仁在清朝的身份是？ A. 廪生 B. 贡生 C. 进士 D. 举人,B
+9,林连玉先生的父亲林赓扬除了是清朝廪生外，还特别喜爱哪一学科？ A. 文学 B. 历史 C. 数学与天文 D. 地理,C
+10,林连玉先生 7 岁时随爷爷读的启蒙书不包括以下哪一本？ A. 《三字经》 B. 《论语》 C. 《春秋》 D. 笔记中未明确列出不包括的书籍,C
+11,林连玉先生在 16 岁时曾当学徒学习什么行业？ A. 铁匠 B. 药行学商 C. 教书 D. 农耕,B
+12,林连玉先生于哪一所学校毕业？ A. 厦门大同小学 B. 永春太平小学 C. 厦门集美师范学校 D. 吉隆坡尊孔学校,C
+13,林连玉先生在集美毕业时，被称为“九十生”的原因是？ A. 他在 90 岁高龄完成学业。 B. 他考了第 90 名。 C. 他的每科成绩都达到 90 分以上。 D. 他在 1924 年的 9 月 10 日毕业。,C
+14,林连玉先生南来的其中一个原因是？ A. 受到陈嘉庚的邀请。 B. 因在报章发表文章受荷兰政府怀疑。 C. 受到黄光铙的催促。 D. 为复办集美学校。,B
+15,1927 年，林连玉先生到新加坡拜见陈嘉庚是为了？ A. 寻找工作。 B. 说服他复办集美学校。 C. 讨论马来亚教育问题。 D. 寻求资金援助。,B
+16,林连玉先生最早在马来亚任教的学校是？ A. 吉隆坡尊孔学校 B. 霹雳安顺爱大华国民学校 C. 巴生共和学校 D. 加影育华学校,B
+17,林连玉先生曾在东爪哇哪一所学校服务并担任校长？ A. 泗水学校 B. 任抹埠中华学校 C. 巴生共和学校 D. 厦门大同小学,B
+18,在 1930 年代，林连玉先生在离开任抹埠后，先后在以下哪一个地方的学校任教？ A. 吉隆坡 B. 槟城 C. 泗水 D. 巴生、加影、永春、厦门,D
+19,林连玉先生于哪一年开始在吉隆坡尊孔学校任教？ A. 1927 年 B. 1930 年 C. 1935 年 D. 1946 年,C
+20,二战期间，林连玉先生加入了哪个组织？ A. 雪兰莪教师公会 B. 马来亚华校教师会总会 C. 雪兰莪医药辅助队 D. 吉隆坡华校教师福利基金,C
+21,二战期间，林连玉先生曾在瓜拉雪兰莪而榄隐居，当时他以什么方式维生？ A. 教书 B. 养猪 C. 经商 D. 写作,B
+22,哪一个组织是林连玉先生于 1949 年成立的？ A. 吉隆坡华校教师福利基金 B. 马来亚华校教师会总会（教总） C. 雪州董联会 D. 吉隆坡华校教师公会,D
+23,林连玉先生推动成立的“三大机构”指的是？ A. 教师、校长、董事 B. 教师、董事、马华代表 C. 教总、董总、校长职工会 D. 华校、英校、国校代表,B
+24,林连玉先生担任教总主席的年份是？ A. 1949 年 B. 1951 年 C. 1953 年 D. 1961 年,C
+25,林连玉先生反对的教育报告书或法令不包括以下哪一项？ A. 《巴恩报告书》 B. 《1952 教育法令》 C. 《拉曼达立教育报告书》 D. 《马六甲会谈报告》,D
+26,1952 年，麦基里莱曾面告教总代表，华文没有资格作为教育本邦国民的教学媒介，因为华文不是什么？ A. 共同语文 B. 民族语文 C. 官方语文 D. 教育媒介,C
+27,1954 年，教总揭示致力实现的三大目标中，不包括以下哪一项？ A. 各民族教育平等 B. 争取教育津贴 C. 母语母文教育 D. 华语华文列为官方语文,B
+28,1955 年，林连玉率领董教总代表团与东姑阿都拉曼为首的联盟代表团进行会谈的地点是？ A. 吉隆坡尊孔学校 B. 陈祯禄私邸（马六甲会谈） C. 槟城中华大会堂 D. 教总大厦,B
+29,马六甲会谈争取到联盟答应，如执政将取消哪一个教育法令？ A. 《巴恩报告书》 B. 《1952 年教育法令》 C. 《拉萨报告书》 D. 《1960 年教育法令》,B
+30,1956 年，林连玉为华人争取公民权，提出的“四大要求”中，不包括以下哪一项？ A. 出生即为公民 B. 居留满五年可申请 C. 巫文列为唯一官方语文 D. 各族的权利与义务平等,C
+31,1956 年开斋节献词时，林连玉先生提出的“非巫人要效忠马来亚”后一句是？ A. “巫人要抱着共存共荣的思想” B. “巫人也要争取华文地位” C. “大家要和睦相处” D. “要努力建设国家”,A
+32,1956 年教总领导的成就中，成功解决了哪一类学生的问题？ A. 贫困生 B. 插班生 C. 超龄生 D. 辍学生,C
+33,林连玉先生号召华社捐献教总基金的目的是？ A. 建立个人纪念馆 B. 解决教师福利问题 C. 建立教总大厦，维护华文教育枢纽和解决活动经费 D. 资助改制后的华文中学,C
+34,1960 年，政府公布哪一份教育报告书，规定华文中学必须改制？ A. 《巴恩报告书》 B. 《拉萨报告书》 C. 《拉曼达立教育报告书》 D. 《马六甲会谈记录》,C
+35,林连玉先生的公民权斗争官司，最终打到了哪里？ A. 马来亚最高法院 B. 联合国总部 C. 伦敦 D. 槟城高等法庭,C
+36,1964 年 11 月 15 日，林连玉先生接受记者访问时指出？ A. “争取华教地位，永不放弃！” B. “为华文教育而牺牲，永不后悔！” C. “公民权重于生命。” D. “教育总要求必须实现。”,B
+37,林连玉先生于 1985 年逝世时，被马来西亚华人社会誉为什么？ A. 华教斗士 B. 族魂 C. 华教节之父 D. 尊孔之光,B
+38,林连玉基金成立于哪一年？ A. 1964 年 B. 1985 年 C. 1987 年 D. 1951 年,B
+39,林连玉基金委员会的首任主席是谁？ A. 陈嘉庚 B. 黄光铙 C. 沈慕羽 D. 郑良树,C
+40,哪一天被定为华教节？ A. 8 月 19 日 (生日) B. 10 月 23 日 (被褫夺公民权日) C. 12 月 18 日 (忌日) D. 11 月 15 日 (发表不后悔宣言日),C
+41,林连玉先生的回忆录名称是？ A. 《吴钩集》 B. 《风雨十八年》 C. 《连玉诗存》 D. 《华文教育呼吁录》,B
+42,林连玉纪念馆设立在哪里？ A. 福建永春 B. 槟城 C. 马六甲 D. 吉隆坡,D
+43,哪一个地方成为了华教节的公祭地？ A. 吉隆坡尊孔学校 B. 雪兰莪中华大会堂 C. 教总大厦 D. 林连玉墓园,D
+44,林连玉先生的语录：“我们的文化，就是我们民族的灵魂，我们的教育机关，就是我们民族的**______**。” A. 力量之源 B. 文化堡垒 C. 精神寄托 D. 奋斗目标,B
+45,“顶重要的工作，就是心理上的建设。第一要培养**______**的观念。”林连玉先生在 1956 年开斋节献词中强调了什么？ A. 民族平等 B. 共存共荣 C. 互相尊重 D. 独立自主,B
+46,“华文中学是华人文化的**______**。”出自林连玉先生哪一份文件？ A. 《教总纪念第一届华文教育节宣言》 B. 《马来前锋报》开斋节献词 C. 《董教总致各华文中学函》 D. 《告别教总同仁》,C
+47,林连玉先生认为，在多元民族国家中，一切协和、友爱、和平、合作必须建筑在什么基础上？ A. 民族独立 B. 经济繁荣 C. 教育平等 D. 平等,D
+48,哪一句语录体现了林连玉先生为华教奋斗到底的决心？ A. “对付破坏最好的答复就是建设。” B. “平等的权利重于生命，不平等毋宁死。” C. “各民族教育均以母语母文为主要媒介。” D. “非巫人要效忠马来亚。”,B
+49,郑良树博士曾评价，如撰写大马华族史，会把林连玉列入哪一篇？ A. “族魂列传” B. “教育楷模” C. “世家第一篇” D. “民族英雄谱”,C
+50,沈慕羽评价林连玉先生为华教赴汤蹈火，应居第一功，并以哪一个词语形容他？ A. “鞠躬尽瘁” B. “无私奉献” C. “居功至伟” D. “无役不与”,D`;
+
+// ====== 解析 CSV 生成题库 ======
+const data = rawData.trim().split('\n').map(line => {
+  const lastComma = line.lastIndexOf(',');
+  const answer = line.slice(lastComma+1).trim().toUpperCase();
+  let content = line.slice(line.indexOf(',')+1, lastComma).trim();
+  const optMatch = content.match(/\sA\.\s/);
+  let qtext = content;
+  let opts = [];
+  if(optMatch){
+    const idx = optMatch.index;
+    qtext = content.slice(0, idx).trim();
+    const rest = content.slice(idx).trim();
+    const parts = rest.split(/\s(?=[A-D]\.\s)/g).map(p=>p.trim());
+    for(const p of parts){
+      const m = p.match(/^([A-D])\.\s*(.*)$/);
+      if(m) opts.push(m[2]);
+    }
+  }
+  // 确保 4 个选项
+  while(opts.length<4) opts.push('(缺失)');
+  const answerIndex = {A:0,B:1,C:2,D:3}[answer];
+  return {q:qtext, options:opts, answer:answerIndex};
+});
+
+// ====== 显示题目逻辑 ======
+let current=0, score=0, answered=false;
+
+document.getElementById('total').textContent = data.length;
+
+function loadQuestion(){
+  answered=false;
+  document.getElementById('nextBtn').disabled = true;
+  const q = data[current];
+  document.getElementById('question').textContent = q.q;
+  document.getElementById('cur').textContent = current+1;
+
+  const optsDiv = document.getElementById('options');
+  optsDiv.innerHTML = '';
+  q.options.forEach((opt,i)=>{
+    const div = document.createElement('div');
+    div.className='opt';
+    div.textContent = opt;
+    div.addEventListener('click',()=>selectOption(div,i));
+    optsDiv.appendChild(div);
+  });
+}
+
+function selectOption(el,index){
+  if(answered) return;
+  answered=true;
+  const q = data[current];
+  const optDivs=document.querySelectorAll('.opt');
+  optDivs.forEach((d,i)=>{if(i===q.answer) d.classList.add('correct');});
+  if(index!==q.answer) el.classList.add('wrong');
+  else score++;
+  document.getElementById('score').textContent='得分：'+score;
+  document.getElementById('nextBtn').disabled=false;
+}
+
+document.getElementById('nextBtn').addEventListener('click',()=>{
+  current++;
+  if(current>=data.length) alert('测验结束！总得分：'+score);
+  else loadQuestion();
+});
+
+document.getElementById('restart').addEventListener('click',()=>{
+  if(confirm('确定重做测验吗？')){
+    current=0; score=0;
+    document.getElementById('score').textContent='得分：0';
+    loadQuestion();
+  }
+});
+
+loadQuestion();
+</script>
+</body>
+</html>
